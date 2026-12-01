@@ -5,9 +5,11 @@ Design (all amounts in quote units, USDC with 6 decimals):
   position is worth about 900 USDC at the latest close. Slicing keeps each
   fill's price impact near 1-2 bps instead of the ~14 bps a single 990 USDC
   buy would pay against the pool depth seen on the dev window.
-- After that, every 24 bars sell one 110 USDC slice and rebuy it on the next
-  bar. The pair keeps the bot over the race's 20-trade bar at a cost of about
-  15 bps of one small slice per round trip, while the core stays invested.
+- After that, every 20 bars sell one 110 USDC slice and rebuy it on the next
+  bar. The pair keeps the bot over the race's 20-trade bar (31 trades in a
+  240-bar window, so a few pairs lost to missing bars still leave it above
+  the bar) at a cost of about 15 bps of one small slice per round trip,
+  while the core stays invested.
 - The rebuy is decided only when the cash from the sell has actually landed
   (cash >= one slice). If the sell was rejected, no rebuy is attempted and the
   next scheduled trim simply tries again.
@@ -22,7 +24,7 @@ import makefun_bars  # noqa: E402
 
 SLICE_QUOTE_UNITS = 110_000_000  # 110 USDC, just above the 100 USDC minimum buy
 ENTRY_TARGET_QUOTE_UNITS = 900_000_000  # stop adding slices near a 990 USDC core
-CHURN_EVERY_BARS = 24
+CHURN_EVERY_BARS = 20
 MAX_SLIPPAGE_BPS = 1000
 
 _state = {"rebuy_pending": False}
